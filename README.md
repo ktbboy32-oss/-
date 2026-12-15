@@ -1,2 +1,25 @@
-# -
-릴스랑 셔츠를 없애드림미다
+name: Build ShortFree APK
+'on': [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q ShortFree-Android-v0.1.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p ShortFree :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShortFree-APK
+          path: ShortFree/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
